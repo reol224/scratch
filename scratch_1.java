@@ -92,8 +92,184 @@ public class scratch_1 {
   static int m;
 
   public static void main(String[] args) {
-    System.out.println(toggleLightBulbs(Arrays.asList(10,30,20,10)));
+    System.out.println(Solution.removeSubstring("(())", 1));
   }
+
+  class Solution {
+
+    public long countValidSubstrings(String s) {
+        // https://leetcode.com/problems/count-valid-substrings-i/
+        int n = s.length();
+    }
+  
+    private List<Integer>[] graph;
+
+    public long countPairs(int n, int[][] edges) {
+        build2316(n, edges);
+        boolean[] visited = new boolean[n];
+        int visitedCount = 0;
+        long unr = 0;
+
+        for(int i = 0; i < n; i++){
+            if(!visited[i]){
+                int node = dfs2316(i, visited);
+                unr += (long)node * visitedCount;
+                visitedCount += node;
+            }
+        }
+
+        return unr;
+    }
+
+    public int dfs2316(int node, boolean[] visited){
+        visited[node] = true;
+        int connected = 1;
+
+        for(int neighbour : graph[node]){
+            if(!visited[neighbour]){
+                connected += dfs2316(neighbour, visited);
+            }
+        }
+
+        return connected;
+    }
+
+    public void build2316(int n, int[][] edges){
+        graph = new List[n];
+        for(int i = 0; i < n; i++){
+            graph[i] = new ArrayList<>();
+        }
+
+        for(int i = 0; i < edges.length;i++){
+            graph[edges[i][0]].add(edges[i][1]);
+            graph[edges[i][1]].add(edges[i][0]); // remove this one to make it directed
+        }
+    }
+
+    public static String removeSubstring(String s, int k) {
+      int balance = 0;
+        Deque<Character> stack = new ArrayDeque<>();
+        for(char c : s.toCharArray()) {
+          if(c == '(') {
+            balance++;
+          } else if(c == ')') {
+            balance--;
+          }
+          stack.push(c);
+        }
+    }
+
+    public int[] getSneakyNumbers(int[] nums) {
+        Arrays.sort(nums);
+        int[] ans = new int[2];
+
+        Map<Integer, Integer> map = new HashMap<>();
+
+        for (Integer num : nums) {
+            map.put(num, map.getOrDefault(num, 0) + 1);
+        }
+
+        for (Integer num : map.values()) {
+            if (num == 2) {
+                ans[0] = num;
+            } else if (num > 1) {
+                ans[1] = num;
+            }
+        }        
+        return ans;
+    }
+
+    public int[] getConcatenation(int[] nums) {
+        int n = nums.length;
+
+        int[] ans = new int[n * 2];
+
+        for(int i = 0; i < n; i++){
+            ans[i] = nums[i];
+        }
+
+        for(int i = n / 2; i < n - 1; i++){
+            ans[i] = nums[i];
+        }
+
+        return ans;
+    }
+
+    public long minCost(int[] nums) {
+        int n = nums.length;
+        
+        // Check if all elements are already equal
+        boolean allEqual = true;
+        for (int i = 1; i < n; i++) {
+            if (nums[i] != nums[0]) {
+                allEqual = false;
+                break;
+            }
+        }
+        if (allEqual) return 0;
+
+        long minCost = Long.MAX_VALUE;
+
+        // 1. General case: Perform both prefix and suffix operations at index i
+        for (int i = 1; i < n - 1; i++) {
+            long cost = (long) (n - 1) * nums[i];
+            minCost = Math.min(minCost, cost);
+        }
+
+        // 2. Prefix already equal to nums[0]: only suffix operation needed
+        int p = 0;
+        while (p + 1 < n && nums[p + 1] == nums[0]) {
+            p++;
+        }
+        // We can pick any index i in [1, p] (if p < n - 1). Largest i minimizes (n - i - 1).
+        if (p >= 1 && p < n - 1) {
+            minCost = Math.min(minCost, (long) (n - p - 1) * nums[p]);
+        }
+
+        // 3. Suffix already equal to nums[n - 1]: only prefix operation needed
+        int s = n - 1;
+        while (s - 1 >= 0 && nums[s - 1] == nums[n - 1]) {
+            s--;
+        }
+        // We can pick any index i in [s, n - 2] (if s > 0). Smallest i minimizes i.
+        if (s <= n - 2 && s > 0) {
+            minCost = Math.min(minCost, (long) s * nums[s]);
+        }
+
+        return minCost;
+    }
+}
+
+
+  public int countDominantElements(int[] nums) {
+//     You are given an integer array nums.
+
+// An element in nums is called dominant if it is greater than or equal to the average of its immediate neighbors.
+
+// The immediate neighbors of nums[i] are nums[i - 1] and nums[i + 1], when those indices exist.
+
+// A single element with no neighbors is considered dominant.
+
+// Return the number of dominant elements in nums.
+       if(nums.length == 1){
+           return 1;
+       } 
+       int count = 0;
+       
+       for (int i = 0; i < nums.length; i++) {
+           double left = i > 0 ? nums[i - 1] : 0;
+           double right = i < nums.length - 1 ? nums[i + 1] : 0;
+           double avg = (i > 0 && i < nums.length - 1) ? (left + right) / 2 : 0;
+           if (i == 0 && nums.length > 1) {
+               if (nums[i] >= right) count++;
+           } else if (i == nums.length - 1 && nums.length > 1) {
+               if (nums[i] >= left) count++;
+           } else if (i > 0 && i < nums.length - 1) {
+               if (nums[i] >= avg) count++;
+           }
+       }
+       return count;
+    }
 
   public static boolean checkTwoChessboards(String coordinate1, String coordinate2) {
     // Input: coordinate1 = "a1", coordinate2 = "c3"
